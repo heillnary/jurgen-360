@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jürgen 360 — Bike Hailing &amp; Dispatch</title>
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Jürgen 360" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%231d4ed8'/%3E%3Ctext x='96' y='118' text-anchor='middle' fill='white' font-family='Inter,Arial,sans-serif' font-size='84' font-weight='900'%3EJS%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%231d4ed8'/%3E%3Ctext x='96' y='118' text-anchor='middle' fill='white' font-family='Inter,Arial,sans-serif' font-size='84' font-weight='900'%3EJS%3C/text%3E%3C/svg%3E" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22J%C3%BCrgen%20360%22%2C%22short_name%22%3A%22J%C3%BCrgen%20360%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f172a%22%2C%22theme_color%22%3A%22%230f172a%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%2520viewBox%3D'0%25200%2520192%2520192'%253E%253Crect%2520width%3D'192'%2520height%3D'192'%2520rx%3D'40'%2520fill%3D'%25231d4ed8'%2F%253E%253Ctext%2520x%3D'96'%2520y%3D'118'%2520text-anchor%3D'middle'%2520fill%3D'white'%2520font-family%3D'Inter%2CArial%2Csans-serif'%2520font-size%3D'84'%2520font-weight%3D'900'%253EJS%253C%2Ftext%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-variant-numeric: tabular-nums;
+      transition: background-color 220ms ease, color 220ms ease;
+    }
+    body.night-canvas {
+      background-color: #060a14;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 15% -10%, rgba(37, 99, 235, 0.22), transparent 60%),
+        radial-gradient(ellipse 70% 45% at 88% 5%, rgba(16, 185, 129, 0.14), transparent 55%),
+        radial-gradient(ellipse 65% 40% at 50% 105%, rgba(59, 130, 246, 0.12), transparent 55%);
+      color: #f8fafc;
+    }
+    body.night-canvas ::-webkit-scrollbar { width: 6px; height: 6px; }
+    body.night-canvas ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); }
+    body.night-canvas ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 9999px; }
+    body.night-canvas ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.5); }
+    body.night-canvas #app-frame {
+      background: linear-gradient(180deg, #0b1222 0%, #0f172a 100%);
+      border-color: rgba(148, 163, 184, 0.18);
+      box-shadow: 0 24px 60px -16px rgba(2, 6, 23, 0.85), inset 0 1px 0 0 rgba(248, 250, 252, 0.08);
+    }
+    body.night-canvas #app-frame header {
+      background: rgba(9, 14, 28, 0.92);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      backdrop-filter: blur(12px);
+    }
+    body.night-canvas #app-frame nav {
+      background: rgba(9, 14, 28, 0.94);
+      border-top-color: rgba(148, 163, 184, 0.16);
+      backdrop-filter: blur(12px);
+    }
+    body.night-canvas #view-container input,
+    body.night-canvas #view-container select,
+    body.night-canvas [role="dialog"] input,
+    body.night-canvas [role="dialog"] textarea {
+      background-color: rgba(15, 23, 42, 0.92);
+      border-color: rgba(148, 163, 184, 0.24);
+      color: #f8fafc;
+    }
+    body.night-canvas #view-container input::placeholder,
+    body.night-canvas [role="dialog"] input::placeholder {
+      color: #64748b;
+    }
+    body.night-canvas #view-container input:focus,
+    body.night-canvas #view-container select:focus {
+      border-color: rgba(96, 165, 250, 0.8);
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.22);
+    }
+    body.night-canvas #view-container select option {
+      background-color: #0f172a;
+      color: #f8fafc;
+    }
+    body.night-canvas #live-quote-box {
+      background: rgba(15, 23, 42, 0.78);
+      border-color: rgba(148, 163, 184, 0.2);
+      color: #e2e8f0;
+      box-shadow: inset 0 1px 0 0 rgba(248, 250, 252, 0.05);
+    }
+    body.night-canvas #live-quote-box .border-t {
+      border-top-color: rgba(148, 163, 184, 0.18);
+    }
+    body.night-canvas #live-quote-box .text-slate-500 { color: #94a3b8; }
+    body.night-canvas #live-quote-box .text-blue-700 { color: #60a5fa; }
+    body.night-canvas [role="dialog"] > div {
+      background: linear-gradient(180deg, #0f172a 0%, #0b1222 100%);
+      border-color: rgba(148, 163, 184, 0.22);
+      color: #f8fafc;
+    }
+    body.night-canvas [role="dialog"] .border-b {
+      border-bottom-color: rgba(148, 163, 184, 0.16);
+    }
+    body.night-canvas [role="dialog"] .text-slate-900 { color: #f8fafc; }
+    body.night-canvas [role="dialog"] .text-slate-500,
+    body.night-canvas [role="dialog"] .text-slate-600,
+    body.night-canvas [role="dialog"] .text-slate-700 { color: #cbd5e1; }
+    body.night-canvas [role="dialog"] .bg-slate-50 {
+      background: rgba(30, 41, 59, 0.55);
+      border-color: rgba(148, 163, 184, 0.18);
+    }
+    body.night-canvas [role="dialog"] .bg-slate-100 {
+      background: rgba(51, 65, 85, 0.7);
+      color: #f1f5f9;
+    }
+    body.night-canvas .route-map-shell {
+      background: #0b1222;
+    }
+    .route-map-shell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      border-radius: 1rem;
+    }
+    .route-map-crop {
+      position: relative;
+      width: 100%;
+      height: calc(100% + 115px);
+      margin-top: -115px;
+      border: 0;
+      transition: filter 220ms ease;
+    }
+    body.night-canvas .route-map-crop {
+      filter: invert(0.92) hue-rotate(180deg) contrast(1.06) brightness(0.92);
+    }
+    .place-suggest-menu {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 4px);
+      z-index: 40;
+      max-height: 210px;
+      overflow-y: auto;
+      border-radius: 0.75rem;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.16);
+    }
+    body.night-canvas .place-suggest-menu {
+      background: #0f172a;
+      color: #f8fafc;
+      border-color: rgba(148, 163, 184, 0.28);
+      box-shadow: 0 18px 36px rgba(2, 6, 23, 0.65);
+    }
+    body.night-canvas .place-suggest-menu button:hover {
+      background: rgba(59, 130, 246, 0.18);
+    }
+    body.night-canvas .place-suggest-menu .text-blue-700 {
+      color: #60a5fa;
+    }
+    .drawer-backdrop {
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(6px);
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen antialiased">
+  <!-- Toast Notifications -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-[80] flex flex-col gap-2 max-w-xs w-[calc(100vw-2rem)] pointer-events-none"></div>
+
+  <!-- Google Primary Distance Lookup Modal -->
+  <div id="google-distance-backdoor-modal" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-4 drawer-backdrop" role="dialog" aria-modal="true">
+    <div class="w-full max-w-lg rounded-2xl bg-white text-slate-900 border border-slate-200 shadow-2xl p-5 space-y-4">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-200 pb-3">
+        <div>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">Route Distance Backdoor</span>
+          <h3 class="text-base font-black text-slate-900 mt-1">Google Primary Distance Lookup</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Search Google for the primary route distance (km) and auto-fill the form.</p>
+        </div>
+        <button type="button" onclick="closeGoogleDistanceBackdoor()" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">✕</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div class="grid sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="gdb-pickup" class="block font-bold text-slate-600 mb-1">Pickup Location</label>
+            <input id="gdb-pickup" oninput="updateGoogleBackdoorLinks()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-900" />
+          </div>
+          <div>
+            <label for="gdb-dropoff" class="block font-bold text-slate-600 mb-1">Drop-off Location</label>
+            <input id="gdb-dropoff" oninput="updateGoogleBackdoorLinks()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-900" />
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <a id="gdb-google-search-link" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold transition">Search Distance on Google ↗</a>
+          <a id="gdb-google-maps-link" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-extrabold transition">Open Google Maps Route ↗</a>
+          <button type="button" onclick="pasteDistanceIntoBackdoor()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold transition">Paste Copied km</button>
+        </div>
+        <form onsubmit="applyGoogleBackdoorDistance(event)" class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-end gap-2.5">
+            <div class="flex-1 min-w-[140px]">
+              <label for="gdb-km-input" class="block font-bold text-slate-700 mb-1">Primary Travel Distance (km)</label>
+              <input id="gdb-km-input" type="number" step="0.01" min="0.01" placeholder="e.g. 14.5" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-900" />
+            </div>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-extrabold transition">Auto-Fill Distance</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Google Combined Weight Lookup Modal -->
+  <div id="google-weight-backdoor-modal" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-4 drawer-backdrop" role="dialog" aria-modal="true">
+    <div class="w-full max-w-lg rounded-2xl bg-white text-slate-900 border border-slate-200 shadow-2xl p-5 space-y-4">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-200 pb-3">
+        <div>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Parcel Weight Backdoor</span>
+          <h3 class="text-base font-black text-slate-900 mt-1">Google Combined Weight Lookup</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Search Google for item weight and compute combined weight (kg).</p>
+        </div>
+        <button type="button" onclick="closeGoogleWeightBackdoor()" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">✕</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label for="gwb-query" class="block font-bold text-slate-600 mb-1">Parcel / Item Description</label>
+          <input id="gwb-query" oninput="updateGoogleWeightBackdoorLinks()" placeholder="e.g. Merchant Parcel Box" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-900" />
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <a id="gwb-google-search-link" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold transition">Search Weight on Google ↗</a>
+          <button type="button" onclick="pasteWeightIntoBackdoor()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold transition">Paste Copied Weight</button>
+        </div>
+        <form onsubmit="applyGoogleWeightBackdoor(event)" class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-2.5">
+          <div>
+            <label for="gwb-expr-input" class="block font-bold text-slate-700 mb-1">Weight(s) Expression</label>
+            <input id="gwb-expr-input" type="text" oninput="previewGoogleWeightBackdoor()" placeholder="e.g. 2.5 kg + 500 g" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-900" />
+          </div>
+          <div class="flex items-center justify-between gap-2.5">
+            <div class="text-[11px] font-extrabold text-emerald-700">Combined Weight: <span id="gwb-computed-kg">1.50</span> kg</div>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold transition">Auto-Fill Weight</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Share Trip Modal -->
+  <div id="share-trip-modal" class="hidden fixed inset-0 z-[75] flex items-center justify-center p-4 drawer-backdrop" role="dialog" aria-modal="true">
+    <div class="w-full max-w-md rounded-2xl bg-white text-slate-900 border border-slate-200 shadow-2xl p-5 space-y-4">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-200 pb-3">
+        <div>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200">Recipient Tracking</span>
+          <h3 id="share-trip-title" class="text-base font-black text-slate-900 mt-1">Share Trip Progress</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Send a snapshot &amp; tracking link to the recipient.</p>
+        </div>
+        <button type="button" onclick="closeShareTripModal()" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">✕</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <textarea id="share-trip-preview" readonly rows="5" class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs font-medium text-slate-800 resize-none"></textarea>
+        <div class="grid grid-cols-2 gap-2">
+          <a id="share-whatsapp-link" href="#" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-center transition">WhatsApp ↗</a>
+          <button type="button" onclick="triggerNativeShare()" class="py-2.5 px-3 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-extrabold transition">Share…</button>
+          <button type="button" onclick="copyShareText()" class="py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold transition">Copy Message</button>
+          <button type="button" onclick="copyShareLink()" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold transition">Copy Link</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Mobile-First App Shell -->
+  <div class="min-h-screen w-full flex flex-col items-center justify-start p-0 sm:p-4">
+    <div id="app-frame" class="w-full max-w-md bg-white text-slate-900 sm:rounded-[2rem] shadow-2xl border border-slate-200 overflow-hidden flex flex-col min-h-screen sm:min-h-[820px]">
+
+      <!-- Top Header -->
+      <header class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-blue-600 font-black text-xs flex items-center justify-center">JS</div>
+          <div>
+            <h1 class="text-xs font-black tracking-tight leading-tight">Jürgen 360</h1>
+            <p class="text-[10px] text-slate-300">Kotobabi • Greater Accra</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <a id="open-gmaps-link" href="https://www.google.com/maps/dir/Kotobabi,+Accra,+Ghana/Osu+Oxford+Street,+Accra,+Ghana" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-extrabold transition">Maps ↗</a>
+          <button type="button" onclick="toggleNightMode()" id="night-toggle-btn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 text-[10px] font-bold transition">Night</button>
+        </div>
+      </header>
+
+      <!-- Embedded Google Map (Exact index.html style) -->
+      <div class="relative w-full h-52 bg-slate-200 shrink-0">
+        <div class="route-map-shell">
+          <iframe id="map-iframe" class="route-map-crop" loading="lazy" src="https://maps.google.com/maps?saddr=Kotobabi,+Accra,+Ghana&daddr=Osu+Oxford+Street,+Accra,+Ghana&output=embed"></iframe>
+        </div>
+      </div>
+
+      <!-- Content Area -->
+      <main id="view-container" class="flex-1 p-4 space-y-4 overflow-y-auto"></main>
+
+      <!-- Bottom Navigation -->
+      <nav class="grid grid-cols-3 border-t border-slate-200 bg-white text-[11px] font-bold shrink-0">
+        <button type="button" id="nav-customer" onclick="setAppMode('customer')" class="py-2.5 flex flex-col items-center gap-0.5 text-blue-700 bg-blue-50/70">
+          <span>🏍️</span><span>Book</span>
+        </button>
+        <button type="button" id="nav-activity" onclick="setAppMode('activity')" class="py-2.5 flex flex-col items-center gap-0.5 text-slate-500 hover:text-slate-800">
+          <span>📋</span><span>Activity</span>
+        </button>
+        <button type="button" id="nav-rider" onclick="setAppMode('rider')" class="py-2.5 flex flex-col items-center gap-0.5 text-slate-500 hover:text-slate-800">
+          <span>🧭</span><span>Rider</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'jurgen_standalone_bike_hail_v2';
+    const MINIMUM_DELIVERY_FEE = 35.0;
+    const COD_FEE_RATE = 0.015;
+    const WEIGHT_SURCHARGE_THRESHOLD_KG = 5.0;
+    const WEIGHT_SURCHARGE_PER_KG = 2.5;
+    const EXPRESS_SURCHARGE_RATE = 0.30;
+    const DRIVING_DISTANCE_BUFFER_KM = 3.0;
+
+    const CORRIDORS = [
+      { hub: 'Kotobabi', destination: 'Osu Oxford Street, Accra', name: 'Osu Oxford Street, Accra', km: 7.5 },
+      { hub: 'Kotobabi', destination: 'East Legon Boundary Rd, Accra', name: 'East Legon Boundary Rd, Accra', km: 14.5 },
+      { hub: 'Kotobabi', destination: 'Tema Golf Park/Golf City, Tema', name: 'Tema Golf Park/Golf City, Tema', km: 43.7 },
+      { hub: 'Kotobabi', destination: 'Russia House, Dansoman, Accra', name: 'Russia House, Dansoman, Accra', km: 11.4 },
+      { hub: 'Kotobabi', destination: 'Madina Market, Accra', name: 'Madina Market, Accra', km: 16.2 },
+      { hub: 'Kotobabi', destination: 'Spintex Road, Accra', name: 'Spintex Road, Accra', km: 22.4 },
+      { hub: 'Kotobabi', destination: 'Lapaz New Market, Accra', name: 'Lapaz New Market, Accra', km: 8.6 },
+      { hub: 'Kotobabi', destination: 'Airport Residential, Accra', name: 'Airport Residential, Accra', km: 10.2 }
+    ];
+
+    const GHANA_LOCATION_COORDS = {
+      'kotobabi': { lat: 5.5878, lng: -0.2054, label: 'Kotobabi, Accra' },
+      'osu oxford street, accra': { lat: 5.5582, lng: -0.1816, label: 'Osu Oxford Street, Accra' },
+      'east legon boundary rd, accra': { lat: 5.6358, lng: -0.1614, label: 'East Legon Boundary Rd, Accra' },
+      'tema golf park/golf city, tema': { lat: 5.7024, lng: 0.0112, label: 'Tema Golf Park/Golf City, Tema' },
+      'russia house, dansoman, accra': { lat: 5.5423, lng: -0.2493, label: 'Russia House, Dansoman, Accra' },
+      'madina market, accra': { lat: 5.6685, lng: -0.1656, label: 'Madina Market, Accra' },
+      'spintex road, accra': { lat: 5.6295, lng: -0.1194, label: 'Spintex Road, Accra' },
+      'lapaz new market, accra': { lat: 5.6075, lng: -0.2456, label: 'Lapaz New Market, Accra' },
+      'airport residential, accra': { lat: 5.6051, lng: -0.1753, label: 'Airport Residential, Accra' },
+      'adenta': { lat: 5.7082, lng: -0.1681, label: 'Adenta, Greater Accra' },
+      'oyarifa': { lat: 5.7418, lng: -0.1695, label: 'Oyarifa, Greater Accra' },
+      'abokobi': { lat: 5.7364, lng: -0.2016, label: 'Abokobi, Greater Accra' },
+      'haatso': { lat: 5.6675, lng: -0.2094, label: 'Haatso, Accra' },
+      'legon': { lat: 5.6506, lng: -0.1870, label: 'University of Ghana, Legon' },
+      'circle': { lat: 5.5701, lng: -0.2144, label: 'Kwame Nkrumah Circle, Accra' },
+      'dodowa': { lat: 5.8819, lng: -0.0981, label: 'Dodowa, Greater Accra' },
+      'dodowa hospital': { lat: 5.8832, lng: -0.0972, label: 'Dodowa District Hospital, Dodowa' },
+      'saasabi': { lat: 5.8330, lng: -0.1090, label: 'Saasabi, Dodowa' },
+      'bluestar electronics': { lat: 5.8330, lng: -0.1090, label: 'Bluestar Electronics, Saasabi, Dodowa' },
+      'oyibi': { lat: 5.8056, lng: -0.1239, label: 'Oyibi, Greater Accra' },
+      'sapeiman': { lat: 5.7311, lng: -0.2894, label: 'Sapeiman, Greater Accra' }
+    };
+
+    const BIKE_TIERS = [
+      { id: 'eco', name: 'Jürgen Eco', subtitle: 'Budget parcel / doc run', etaMin: 6, maxKg: 8, mult: 1.0, speed: 'Standard' },
+      { id: 'express', name: 'Jürgen Express', subtitle: 'Priority direct dispatch', etaMin: 4, maxKg: 15, mult: 1.0, speed: 'Express' },
+      { id: 'cod', name: 'Jürgen COD Pro', subtitle: 'Verified COD collection', etaMin: 7, maxKg: 15, mult: 1.15, speed: 'Standard' }
+    ];
+
+    const TRIP_STAGES = [
+      { pct: 15, label: 'Rider En Route to Pickup' },
+      { pct: 45, label: 'Arrived at Pickup Point' },
+      { pct: 75, label: 'Parcel Picked Up • In Transit' },
+      { pct: 100, label: 'Delivered & Completed' }
+    ];
+
+    const placeSearchTimers = {};
+    const selectedCoords = { pickup: null, dropoff: null };
+
+    function roundMoney(v) {
+      const n = Number(v);
+      return Number.isFinite(n) ? Math.round(n * 100) / 100 : 0;
+    }
+
+    function formatGhs(v) {
+      return 'GHS ' + roundMoney(v).toFixed(2);
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function defaultState() {
+      return {
+        mode: 'customer',
+        darkMode: isDeviceNightTime(),
+        themeMode: 'auto', // 'auto' | 'manual'
+        selectedTierId: 'eco',
+        pickup: 'Kotobabi',
+        dropoff: 'Osu Oxford Street, Accra',
+        km: 7.5,
+        wt: 1.5,
+        payment: 'MoMo / Cash',
+        clientName: '',
+        clientPhone: '',
+        activeRide: null,
+        history: []
+      };
+    }
+
+    function isDeviceNightTime() {
+      const hour = new Date().getHours();
+      return hour < 6 || hour >= 18;
+    }
+
+    function syncAutoTheme(reRender = false) {
+      if (state.themeMode !== 'auto') return;
+      const shouldBeDark = isDeviceNightTime();
+      if (Boolean(state.darkMode) !== shouldBeDark) {
+        state.darkMode = shouldBeDark;
+        saveState();
+        applyTheme();
+        if (reRender) renderAll();
+      }
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        return { ...defaultState(), ...JSON.parse(raw) };
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function showToast(msg, type = 'info') {
+      const c = document.getElementById('toast-container');
+      if (!c) return;
+      const cls = type === 'error' ? 'bg-rose-600 text-white' : type === 'success' ? 'bg-emerald-600 text-white' : 'bg-slate-900 text-white';
+      const el = document.createElement('div');
+      el.className = 'pointer-events-auto rounded-xl px-3.5 py-2 text-xs font-bold shadow-lg ' + cls;
+      el.textContent = msg;
+      c.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }
+
+    function applyTheme() {
+      const dark = Boolean(state.darkMode);
+      document.body.classList.toggle('night-canvas', dark);
+      const frame = document.getElementById('app-frame');
+      if (frame) {
+        frame.classList.toggle('bg-slate-950', dark);
+        frame.classList.toggle('text-slate-100', dark);
+        frame.classList.toggle('bg-white', !dark);
+        frame.classList.toggle('text-slate-900', !dark);
+      }
+      const btn = document.getElementById('night-toggle-btn');
+      if (btn) {
+        const isAuto = state.themeMode === 'auto';
+        btn.textContent = (dark ? 'Day' : 'Night') + (isAuto ? ' • Auto' : '');
+        btn.title = isAuto
+          ? 'Auto-switching by device clock (6am–6pm Day / 6pm–6am Night). Click to override.'
+          : 'Manual override active. Click to switch theme.';
+      }
+    }
+
+    function toggleNightMode() {
+      state.themeMode = 'manual';
+      state.darkMode = !state.darkMode;
+      saveState();
+      applyTheme();
+      renderAll();
+    }
+
+    function setAppMode(mode) {
+      state.mode = (mode === 'rider' || mode === 'activity') ? mode : 'customer';
+      saveState();
+      renderAll();
+    }
+
+    function calculate7TierTariff({ distanceKm = 7.5, weightKg = 0, speed = 'Standard', vehicleMultiplier = 1.0, codEnabled = false, codAmount = 0 }) {
+      const km = Math.max(0.1, Number(distanceKm) || 0.1);
+      let distanceCharge = MINIMUM_DELIVERY_FEE;
+      let tierLabel = 'Tier 1 (0.1–10 km)';
+      if (km > 60) {
+        distanceCharge = 160 + (km - 60) * 5.0;
+        tierLabel = 'Tier 7 (>60 km)';
+      } else if (km > 50) {
+        distanceCharge = Math.min(160, 125 + (km - 50) * 3.5);
+        tierLabel = 'Tier 6 (50–60 km)';
+      } else if (km > 40) {
+        distanceCharge = Math.min(125, 95 + (km - 40) * 3.0);
+        tierLabel = 'Tier 5 (40–50 km)';
+      } else if (km > 30) {
+        distanceCharge = Math.min(95, 70 + (km - 30) * 2.5);
+        tierLabel = 'Tier 4 (30–40 km)';
+      } else if (km > 20) {
+        distanceCharge = Math.min(70, 50 + (km - 20) * 2.0);
+        tierLabel = 'Tier 3 (20–30 km)';
+      } else if (km > 10) {
+        distanceCharge = Math.min(50, 35 + (km - 10) * 1.5);
+        tierLabel = 'Tier 2 (10–20 km)';
+      }
+      const weightSurcharge = Math.max(0, (Number(weightKg) || 0) - WEIGHT_SURCHARGE_THRESHOLD_KG) * WEIGHT_SURCHARGE_PER_KG;
+      const subtotal = (distanceCharge + weightSurcharge) * (Number(vehicleMultiplier) || 1.0);
+      const expressSurcharge = speed === 'Express' ? roundMoney(subtotal * EXPRESS_SURCHARGE_RATE) : 0;
+      const deliveryFee = roundMoney(Math.max(MINIMUM_DELIVERY_FEE, subtotal + expressSurcharge));
+      const codFee = codEnabled ? roundMoney((Number(codAmount) || 0) * COD_FEE_RATE) : 0;
+      return {
+        tierLabel,
+        distanceCharge: roundMoney(distanceCharge),
+        weightSurcharge: roundMoney(weightSurcharge),
+        expressSurcharge,
+        deliveryFee,
+        codFee,
+        totalCollectionOnDelivery: roundMoney(deliveryFee + (codEnabled ? (Number(codAmount) || 0) : 0))
+      };
+    }
+
+    function renderDirectionsDropdown(field) {
+      const box = document.getElementById('bh-' + field + '-suggestions');
+      const inp = document.getElementById('bh-' + field);
+      if (!box || !inp) return;
+      const q = String(inp.value || '').trim();
+      const qLower = q.toLowerCase();
+
+      const corridorMatches = CORRIDORS
+        .filter(c => !qLower || c.destination.toLowerCase().includes(qLower) || c.hub.toLowerCase().includes(qLower))
+        .map(c => ({ label: c.destination, km: c.km, lat: null, lng: null }));
+
+      const knownMatches = Object.entries(GHANA_LOCATION_COORDS)
+        .filter(([k, v]) => qLower && (k.includes(qLower) || v.label.toLowerCase().includes(qLower)))
+        .filter(([, v]) => !corridorMatches.some(m => m.label.toLowerCase() === v.label.toLowerCase()))
+        .map(([, v]) => ({ label: v.label, km: null, lat: v.lat, lng: v.lng }));
+
+      const combined = [...corridorMatches, ...knownMatches].slice(0, 6);
+      renderSuggestionItems(box, field, combined, q.length >= 2);
+
+      clearTimeout(placeSearchTimers[field]);
+      if (q.length >= 2) {
+        placeSearchTimers[field] = setTimeout(() => fetchLiveGhanaPlaces(field, q, combined), 220);
+      }
+    }
+
+    function renderSuggestionItems(box, field, items, loading = false, errorNote = '') {
+      if (!items.length && !loading && !errorNote) return box.classList.add('hidden');
+      box.className = 'place-suggest-menu';
+      const rows = items.map(m => {
+        const safeLabel = escapeHtml(m.label).replace(/'/g, "\\'");
+        const kmArg = m.km != null ? m.km : 'null';
+        const latArg = m.lat != null ? m.lat : 'null';
+        const lngArg = m.lng != null ? m.lng : 'null';
+        return '<button type="button" onmousedown="event.preventDefault();applyCorridorSuggestion(\'' + field + '\',\'' + safeLabel + '\',' + kmArg + ',' + latArg + ',' + lngArg + ')" class="w-full text-left px-3 py-2 text-xs hover:bg-blue-50 flex items-center justify-between gap-2">' +
+          '<span class="truncate">' + escapeHtml(m.label) + '</span>' +
+          (m.km != null ? '<span class="text-[10px] font-bold text-blue-700 shrink-0">' + m.km + ' km</span>' : '<span class="text-[10px] font-semibold text-slate-400 shrink-0">GH</span>') +
+        '</button>';
+      }).join('');
+      const footer = loading
+        ? '<div class="px-3 py-1.5 text-[10px] font-semibold text-blue-600 border-t border-slate-100">Searching Ghana places...</div>'
+        : (errorNote ? '<div class="px-3 py-1.5 text-[10px] font-semibold text-slate-400 border-t border-slate-100">' + escapeHtml(errorNote) + '</div>' : '');
+      box.innerHTML = rows + footer;
+      box.classList.remove('hidden');
+    }
+
+    async function fetchLiveGhanaPlaces(field, query, existingItems = []) {
+      const box = document.getElementById('bh-' + field + '-suggestions');
+      const inp = document.getElementById('bh-' + field);
+      if (!box || !inp || inp.value.trim() !== query) return;
+
+      const photonPromise = fetch('https://photon.komoot.io/api/?q=' + encodeURIComponent(query + ' Ghana') + '&limit=15&lat=5.6037&lon=-0.1870')
+        .then(res => res.ok ? res.json() : null)
+        .then(pData => ((pData && pData.features) || []).map(f => {
+          const p = f.properties || {};
+          const coords = (f.geometry && f.geometry.coordinates) || [];
+          const parts = [p.name, p.street, p.district || p.city || p.county, p.state].filter(Boolean);
+          return {
+            label: [...new Set(parts)].join(', ').trim(),
+            km: null,
+            lat: parseFloat(coords[1]),
+            lng: parseFloat(coords[0])
+          };
+        }).filter(l => l.label && Number.isFinite(l.lat) && Number.isFinite(l.lng)))
+        .catch(() => []);
+
+      const nominatimPromise = fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=gh&limit=15&q=' + encodeURIComponent(query), {
+        headers: { 'Accept': 'application/json' }
+      })
+        .then(res => res.ok ? res.json() : null)
+        .then(data => (data || []).map(p => ({
+          label: p.display_name.split(',').slice(0, 4).join(', ').trim(),
+          km: null,
+          lat: parseFloat(p.lat),
+          lng: parseFloat(p.lon)
+        })).filter(l => l.label && Number.isFinite(l.lat) && Number.isFinite(l.lng)))
+        .catch(() => []);
+
+      const [photonItems, nominatimItems] = await Promise.all([photonPromise, nominatimPromise]);
+      if (inp.value.trim() !== query) return;
+
+      const seen = new Set(existingItems.map(e => e.label.toLowerCase()));
+      const merged = [...existingItems];
+      for (const item of [...photonItems, ...nominatimItems]) {
+        const key = item.label.toLowerCase();
+        if (!seen.has(key)) {
+          seen.add(key);
+          merged.push(item);
+        }
+      }
+
+      const finalItems = merged.slice(0, 15);
+      renderSuggestionItems(
+        box,
+        field,
+        finalItems,
+        false,
+        finalItems.length ? '' : 'No places found — press Enter or use Lookup.'
+      );
+    }
+
+    function applyCorridorSuggestion(field, dest, km, lat = null, lng = null) {
+      const inp = document.getElementById('bh-' + field);
+      if (inp) inp.value = dest;
+      state[field] = dest;
+      if (lat != null && lng != null) selectedCoords[field] = { lat: Number(lat), lng: Number(lng), label: dest };
+      else selectedCoords[field] = lookupLocalCoords(dest);
+      const kmInp = document.getElementById('bh-km');
+      if (kmInp && field === 'dropoff' && km != null && (document.getElementById('bh-pickup')?.value || '').trim().toLowerCase().startsWith('kotobabi')) {
+        kmInp.value = km;
+        state.km = km;
+      }
+      saveState();
+      hideDirectionsDropdown(field);
+      syncCorridorDistance();
+    }
+
+    function hideDirectionsDropdown(field) {
+      setTimeout(() => document.getElementById('bh-' + field + '-suggestions')?.classList.add('hidden'), 160);
+    }
+
+    function lookupLocalCoords(place) {
+      const q = String(place || '').trim().toLowerCase();
+      if (!q) return null;
+      if (GHANA_LOCATION_COORDS[q]) return GHANA_LOCATION_COORDS[q];
+      for (const [k, v] of Object.entries(GHANA_LOCATION_COORDS)) {
+        if (q.includes(k) || k.includes(q)) return v;
+      }
+      return null;
+    }
+
+    function haversineKm(a, b) {
+      const toRad = d => (d * Math.PI) / 180;
+      const R = 6371;
+      const dLat = toRad(b.lat - a.lat);
+      const dLng = toRad(b.lng - a.lng);
+      const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
+      return 2 * R * Math.asin(Math.sqrt(h));
+    }
+
+    async function resolvePlaceCoords(field, query) {
+      const q = String(query || '').trim();
+      const qLower = q.toLowerCase();
+      const cached = selectedCoords[field];
+      if (cached && cached.label && cached.label.toLowerCase() === qLower) return cached;
+
+      // Exact match in built-in lookup first
+      if (GHANA_LOCATION_COORDS[qLower]) return GHANA_LOCATION_COORDS[qLower];
+
+      // Build progressively broader queries: e.g. "Bluestar Electronics, Saasabi, Dodowa" -> "Saasabi, Dodowa"
+      const parts = q.split(',').map(s => s.trim()).filter(Boolean);
+      const candidates = [q];
+      if (parts.length > 1) candidates.push(parts.slice(1).join(', '));
+
+      for (const cand of candidates) {
+        try {
+          const pRes = await fetch('https://photon.komoot.io/api/?q=' + encodeURIComponent(cand + ' Ghana') + '&limit=1&lat=5.6037&lon=-0.1870');
+          if (pRes.ok) {
+            const pData = await pRes.json();
+            const f = pData.features && pData.features[0];
+            if (f && f.geometry && f.geometry.coordinates) {
+              const found = { lat: parseFloat(f.geometry.coordinates[1]), lng: parseFloat(f.geometry.coordinates[0]), label: q };
+              selectedCoords[field] = found;
+              return found;
+            }
+          }
+        } catch (err) {}
+
+        try {
+          const res = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=gh&limit=1&q=' + encodeURIComponent(cand));
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data[0]) {
+              const found = { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon), label: q };
+              selectedCoords[field] = found;
+              return found;
+            }
+          }
+        } catch (err) {}
+      }
+
+      // Fallback to fuzzy local town match only if live geocoding fails
+      const local = lookupLocalCoords(q);
+      if (local) return local;
+      return null;
+    }
+
+    async function calculateRouteDistanceKm() {
+      const pickup = (document.getElementById('bh-pickup')?.value || '').trim();
+      const dropoff = (document.getElementById('bh-dropoff')?.value || '').trim();
+      if (!pickup || !dropoff) return;
+      const [pCoord, dCoord] = await Promise.all([resolvePlaceCoords('pickup', pickup), resolvePlaceCoords('dropoff', dropoff)]);
+      if (!pCoord || !dCoord) return;
+      let km = null;
+      try {
+        const osrmUrl = 'https://router.project-osrm.org/route/v1/driving/' + pCoord.lng + ',' + pCoord.lat + ';' + dCoord.lng + ',' + dCoord.lat + '?overview=false';
+        const res = await fetch(osrmUrl);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.routes && data.routes[0] && data.routes[0].distance) {
+            km = roundMoney(data.routes[0].distance / 1000);
+          }
+        }
+      } catch (err) {}
+      if (km == null) km = roundMoney(Math.max(0.5, haversineKm(pCoord, dCoord) * 1.35));
+      const kmInp = document.getElementById('bh-km');
+      if (kmInp) {
+        kmInp.value = km;
+        state.km = km;
+        saveState();
+        updateLiveQuote();
+      }
+    }
+
+    function syncCorridorDistance() {
+      const pickup = (document.getElementById('bh-pickup')?.value || '').trim();
+      const dropoff = (document.getElementById('bh-dropoff')?.value || '').trim();
+      state.pickup = pickup;
+      state.dropoff = dropoff;
+      const match = pickup.toLowerCase().startsWith('kotobabi')
+        ? CORRIDORS.find(c => c.name.toLowerCase() === dropoff.toLowerCase() && c.km > 0)
+        : null;
+      if (match) {
+        const kmInp = document.getElementById('bh-km');
+        if (kmInp) kmInp.value = match.km;
+        state.km = match.km;
+        refreshMapEmbed();
+        updateLiveQuote();
+        saveState();
+        return;
+      }
+      refreshMapEmbed();
+      calculateRouteDistanceKm();
+      updateLiveQuote();
+      saveState();
+    }
+
+    function refreshMapEmbed() {
+      const pickupRaw = (document.getElementById('bh-pickup')?.value || state.pickup || 'Kotobabi') + ', Accra, Ghana';
+      const dropoffRaw = (document.getElementById('bh-dropoff')?.value || state.dropoff || 'Osu Oxford Street, Accra') + ', Ghana';
+      const pickup = encodeURIComponent(pickupRaw);
+      const dropoff = encodeURIComponent(dropoffRaw);
+      const frame = document.getElementById('map-iframe');
+      if (frame) frame.src = 'https://maps.google.com/maps?saddr=' + pickup + '&daddr=' + dropoff + '&output=embed';
+      const gmapsLink = document.getElementById('open-gmaps-link');
+      if (gmapsLink) gmapsLink.href = 'https://www.google.com/maps/dir/' + pickup + '/' + dropoff;
+    }
+
+    function openGoogleDistanceBackdoor() {
+      document.getElementById('gdb-pickup').value = document.getElementById('bh-pickup')?.value || state.pickup;
+      document.getElementById('gdb-dropoff').value = document.getElementById('bh-dropoff')?.value || state.dropoff;
+      document.getElementById('gdb-km-input').value = document.getElementById('bh-km')?.value || state.km;
+      updateGoogleBackdoorLinks();
+      document.getElementById('google-distance-backdoor-modal')?.classList.remove('hidden');
+    }
+
+    function closeGoogleDistanceBackdoor() {
+      document.getElementById('google-distance-backdoor-modal')?.classList.add('hidden');
+    }
+
+    function updateGoogleBackdoorLinks() {
+      const p = encodeURIComponent((document.getElementById('gdb-pickup')?.value || 'Kotobabi') + ' Accra Ghana');
+      const d = encodeURIComponent((document.getElementById('gdb-dropoff')?.value || 'Osu') + ' Accra Ghana');
+      document.getElementById('gdb-google-search-link').href = 'https://www.google.com/search?q=' + p + '+to+' + d + '+distance+km';
+      document.getElementById('gdb-google-maps-link').href = 'https://www.google.com/maps/dir/' + p + '/' + d;
+    }
+
+    function pasteDistanceIntoBackdoor() {
+      navigator.clipboard?.readText().then(txt => {
+        const m = String(txt || '').match(/(\d+(?:\.\d+)?)\s*(km|mi)?/i);
+        if (m) {
+          let val = parseFloat(m[1]);
+          if (m[2] && m[2].toLowerCase() === 'mi') val *= 1.60934;
+          document.getElementById('gdb-km-input').value = roundMoney(val + DRIVING_DISTANCE_BUFFER_KM);
+          showToast('Pasted ' + roundMoney(val) + ' km (+' + DRIVING_DISTANCE_BUFFER_KM + ' km buffer).', 'info');
+        }
+      }).catch(() => showToast('Copy a distance value first.', 'error'));
+    }
+
+    function applyGoogleBackdoorDistance(e) {
+      e.preventDefault();
+      const km = Math.max(0.1, parseFloat(document.getElementById('gdb-km-input')?.value) || 7.5);
+      state.pickup = document.getElementById('gdb-pickup')?.value || state.pickup;
+      state.dropoff = document.getElementById('gdb-dropoff')?.value || state.dropoff;
+      state.km = km;
+      const kmInp = document.getElementById('bh-km');
+      const pInp = document.getElementById('bh-pickup');
+      const dInp = document.getElementById('bh-dropoff');
+      if (pInp) pInp.value = state.pickup;
+      if (dInp) dInp.value = state.dropoff;
+      if (kmInp) kmInp.value = km;
+      closeGoogleDistanceBackdoor();
+      refreshMapEmbed();
+      updateLiveQuote();
+      saveState();
+      showToast('Updated distance to ' + km + ' km.', 'success');
+    }
+
+    function openGoogleWeightBackdoor() {
+      document.getElementById('gwb-query').value = 'Merchant Parcel Box';
+      document.getElementById('gwb-expr-input').value = (document.getElementById('bh-wt')?.value || state.wt) + ' kg';
+      updateGoogleWeightBackdoorLinks();
+      previewGoogleWeightBackdoor();
+      document.getElementById('google-weight-backdoor-modal')?.classList.remove('hidden');
+    }
+
+    function closeGoogleWeightBackdoor() {
+      document.getElementById('google-weight-backdoor-modal')?.classList.add('hidden');
+    }
+
+    function updateGoogleWeightBackdoorLinks() {
+      const q = encodeURIComponent((document.getElementById('gwb-query')?.value || 'Parcel') + ' weight kg');
+      document.getElementById('gwb-google-search-link').href = 'https://www.google.com/search?q=' + q;
+    }
+
+    function convertToKg(val, unit) {
+      if (unit === 'g') return val / 1000;
+      if (unit === 'lb' || unit === 'lbs') return val * 0.45359237;
+      if (unit === 'oz') return val * 0.0283495231;
+      return val;
+    }
+
+    function parseWeightExpressionKg(expr) {
+      const s = String(expr || '').toLowerCase().trim();
+      if (!s) return 0;
+      let totalKg = 0;
+      for (const part of s.split('+')) {
+        const mult = part.match(/(\d+(?:\.\d+)?)\s*(?:x|×|\*)\s*(\d+(?:\.\d+)?)\s*(kg|g|lb|lbs|oz)?/);
+        if (mult) { totalKg += (parseFloat(mult[1]) || 1) * convertToKg(parseFloat(mult[2]) || 0, mult[3] || 'kg'); continue; }
+        const single = part.match(/(\d+(?:\.\d+)?)\s*(kg|g|lb|lbs|oz)?/);
+        if (single) totalKg += convertToKg(parseFloat(single[1]) || 0, single[2] || 'kg');
+      }
+      return roundMoney(totalKg);
+    }
+
+    function previewGoogleWeightBackdoor() {
+      const kg = parseWeightExpressionKg(document.getElementById('gwb-expr-input')?.value || '');
+      document.getElementById('gwb-computed-kg').textContent = kg.toFixed(2);
+      return kg;
+    }
+
+    function pasteWeightIntoBackdoor() {
+      navigator.clipboard?.readText().then(txt => {
+        if (txt) { document.getElementById('gwb-expr-input').value = txt.trim(); previewGoogleWeightBackdoor(); }
+      }).catch(() => showToast('Copy a weight value first.', 'error'));
+    }
+
+    function applyGoogleWeightBackdoor(e) {
+      e.preventDefault();
+      const kg = Math.max(0.1, previewGoogleWeightBackdoor());
+      state.wt = kg;
+      const wtInp = document.getElementById('bh-wt');
+      if (wtInp) wtInp.value = kg;
+      closeGoogleWeightBackdoor();
+      updateLiveQuote();
+      saveState();
+      showToast('Updated weight to ' + kg.toFixed(2) + ' kg.', 'success');
+    }
+
+    function selectTier(id) {
+      state.selectedTierId = id;
+      saveState();
+      renderAll();
+    }
+
+    function updateLiveQuote() {
+      const tier = BIKE_TIERS.find(t => t.id === state.selectedTierId) || BIKE_TIERS[0];
+      const km = parseFloat(document.getElementById('bh-km')?.value) || state.km || 7.5;
+      const wt = parseFloat(document.getElementById('bh-wt')?.value) || state.wt || 1.5;
+      state.km = km;
+      state.wt = wt;
+      const q = calculate7TierTariff({
+        distanceKm: km,
+        weightKg: wt,
+        speed: tier.speed,
+        vehicleMultiplier: tier.mult,
+        codEnabled: tier.id === 'cod',
+        codAmount: 120
+      });
+      const el = document.getElementById('live-quote-box');
+      if (!el) return;
+      el.innerHTML =
+        '<div class="flex justify-between text-[11px] text-slate-500"><span>' + escapeHtml(q.tierLabel) + '</span><span>Base ' + formatGhs(q.distanceCharge) + '</span></div>' +
+        (q.weightSurcharge > 0 ? '<div class="flex justify-between text-[11px] text-slate-500"><span>Weight Surcharge</span><span>+' + formatGhs(q.weightSurcharge) + '</span></div>' : '') +
+        (q.expressSurcharge > 0 ? '<div class="flex justify-between text-[11px] text-blue-600 font-bold"><span>Express (+30%)</span><span>+' + formatGhs(q.expressSurcharge) + '</span></div>' : '') +
+        (q.codFee > 0 ? '<div class="flex justify-between text-[11px] text-amber-700 font-bold"><span>COD Fee (1.5%)</span><span>+' + formatGhs(q.codFee) + '</span></div>' : '') +
+        '<div class="flex justify-between items-center pt-1.5 mt-1 border-t border-slate-200 font-black text-sm"><span>Estimated Fare</span><span class="text-blue-700">' + formatGhs(q.deliveryFee) + '</span></div>';
+    }
+
+    function submitBikeHail(e) {
+      e.preventDefault();
+      const name = (document.getElementById('bh-name')?.value || '').trim();
+      const phone = (document.getElementById('bh-phone')?.value || '').trim();
+      const pickup = (document.getElementById('bh-pickup')?.value || '').trim();
+      const dropoff = (document.getElementById('bh-dropoff')?.value || '').trim();
+      if (!name || !phone || !pickup || !dropoff) return showToast('Fill in recipient name, phone, pickup, and drop-off.', 'error');
+      const tier = BIKE_TIERS.find(t => t.id === state.selectedTierId) || BIKE_TIERS[0];
+      const q = calculate7TierTariff({ distanceKm: state.km, weightKg: state.wt, speed: tier.speed, vehicleMultiplier: tier.mult, codEnabled: tier.id === 'cod', codAmount: 120 });
+      const ride = {
+        id: 'BH-' + Math.floor(1000 + Math.random() * 8999),
+        tierName: tier.name,
+        clientName: name,
+        clientPhone: phone,
+        pickup,
+        dropoff,
+        km: state.km,
+        wt: state.wt,
+        fee: q.deliveryFee,
+        stageIndex: 0,
+        status: TRIP_STAGES[0].label,
+        createdAt: new Date().toTimeString().slice(0, 5)
+      };
+      state.activeRide = ride;
+      state.history.unshift(ride);
+      state.clientName = name;
+      state.clientPhone = phone;
+      saveState();
+      renderAll();
+      showToast('Rider dispatched for ' + ride.id + '!', 'success');
+    }
+
+    function advanceActiveRide() {
+      if (!state.activeRide) return;
+      if (state.activeRide.stageIndex < TRIP_STAGES.length - 1) {
+        state.activeRide.stageIndex += 1;
+        state.activeRide.status = TRIP_STAGES[state.activeRide.stageIndex].label;
+        const h = state.history.find(x => x.id === state.activeRide.id);
+        if (h) {
+          h.status = state.activeRide.status;
+          h.stageIndex = state.activeRide.stageIndex;
+        }
+        saveState();
+        renderAll();
+        showToast(state.activeRide.status, state.activeRide.stageIndex === 3 ? 'success' : 'info');
+      } else {
+        state.activeRide = null;
+        saveState();
+        renderAll();
+      }
+    }
+
+    let currentSharePayload = { text: '', url: '' };
+    let trackingViewRide = null;
+
+    function encodeRideForUrl(ride) {
+      try {
+        const compact = {
+          id: ride.id,
+          t: ride.tierName,
+          n: ride.clientName,
+          p: ride.pickup,
+          d: ride.dropoff,
+          km: ride.km,
+          wt: ride.wt,
+          f: ride.fee,
+          si: ride.stageIndex || 0,
+          s: ride.status,
+          ca: ride.createdAt
+        };
+        const json = JSON.stringify(compact);
+        return btoa(unescape(encodeURIComponent(json))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function decodeRideFromUrl(token) {
+      try {
+        const pad = token.replace(/-/g, '+').replace(/_/g, '/');
+        const json = decodeURIComponent(escape(atob(pad)));
+        const c = JSON.parse(json);
+        if (!c || !c.id) return null;
+        return {
+          id: c.id,
+          tierName: c.t || 'Jürgen Express',
+          clientName: c.n || 'Sender',
+          pickup: c.p || 'Kotobabi',
+          dropoff: c.d || 'Accra',
+          km: c.km || 0,
+          wt: c.wt || 0,
+          fee: c.f || 0,
+          stageIndex: Number.isFinite(Number(c.si)) ? Number(c.si) : 0,
+          status: c.s || TRIP_STAGES[0].label,
+          createdAt: c.ca || ''
+        };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function buildTripShareData(ride) {
+      const stage = TRIP_STAGES[ride.stageIndex] || TRIP_STAGES[0];
+      const token = encodeRideForUrl(ride);
+      const baseUrl = window.location.href.split('?')[0].split('#')[0];
+      const trackUrl = token ? (baseUrl + '?track=' + encodeURIComponent(token)) : baseUrl;
+      const mapsUrl = 'https://www.google.com/maps/dir/' + encodeURIComponent(ride.pickup + ', Ghana') + '/' + encodeURIComponent(ride.dropoff + ', Ghana');
+      const text =
+        'Jürgen 360 Trip Update — ' + ride.id + '\n' +
+        'Recipient: ' + ride.clientName + '\n' +
+        'Status: ' + ride.status + ' (' + stage.pct + '%)\n' +
+        'Route: ' + ride.pickup + ' → ' + ride.dropoff + ' (' + ride.km + ' km)\n' +
+        'Tier: ' + ride.tierName + ' • Fare: ' + formatGhs(ride.fee) + '\n' +
+        'Map: ' + mapsUrl + '\n' +
+        'Track: ' + trackUrl;
+      return { text, url: trackUrl, mapsUrl };
+    }
+
+    function openShareTripModal(rideId) {
+      const ride = (state.activeRide && state.activeRide.id === rideId)
+        ? state.activeRide
+        : state.history.find(h => h.id === rideId) || state.activeRide;
+      if (!ride) return showToast('No trip found to share.', 'error');
+      currentSharePayload = buildTripShareData(ride);
+      document.getElementById('share-trip-title').textContent = 'Share ' + ride.id;
+      document.getElementById('share-trip-preview').value = currentSharePayload.text;
+      document.getElementById('share-whatsapp-link').href = 'https://wa.me/?text=' + encodeURIComponent(currentSharePayload.text);
+      document.getElementById('share-trip-modal')?.classList.remove('hidden');
+    }
+
+    function closeShareTripModal() {
+      document.getElementById('share-trip-modal')?.classList.add('hidden');
+    }
+
+    function fallbackCopyText(str, okMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = str;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(okMsg, 'success');
+      } catch (e) {
+        showToast('Copy failed — please select and copy manually.', 'error');
+      }
+      ta.remove();
+    }
+
+    function copyShareText() {
+      fallbackCopyText(currentSharePayload.text, 'Trip message copied!');
+    }
+
+    function copyShareLink() {
+      fallbackCopyText(currentSharePayload.url, 'Tracking link copied!');
+    }
+
+    function triggerNativeShare() {
+      if (navigator.share) {
+        navigator.share({ title: 'Jürgen 360 Trip Update', text: currentSharePayload.text, url: currentSharePayload.url }).catch(() => {});
+      } else {
+        copyShareText();
+      }
+    }
+
+    function exitTrackingView() {
+      trackingViewRide = null;
+      const cleanUrl = window.location.href.split('?')[0].split('#')[0];
+      try { window.history.replaceState({}, document.title, cleanUrl); } catch (e) {}
+      renderAll();
+    }
+
+    function renderAll() {
+      applyTheme();
+      const vc = document.getElementById('view-container');
+      if (!vc) return;
+
+      if (trackingViewRide) {
+        const r = trackingViewRide;
+        const stage = TRIP_STAGES[r.stageIndex] || TRIP_STAGES[0];
+        const pickup = encodeURIComponent(r.pickup + ', Accra, Ghana');
+        const dropoff = encodeURIComponent(r.dropoff + ', Ghana');
+        const frame = document.getElementById('map-iframe');
+        if (frame) frame.src = 'https://maps.google.com/maps?saddr=' + pickup + '&daddr=' + dropoff + '&output=embed';
+        const gmapsLink = document.getElementById('open-gmaps-link');
+        if (gmapsLink) gmapsLink.href = 'https://www.google.com/maps/dir/' + pickup + '/' + dropoff;
+
+        vc.innerHTML =
+          '<div class="rounded-2xl border border-blue-200 bg-blue-50/70 p-4 space-y-3 text-xs">' +
+            '<div class="flex items-center justify-between gap-2">' +
+              '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-700 text-white">Recipient Tracking View</span>' +
+              '<span class="font-black text-blue-700">' + stage.pct + '%</span>' +
+            '</div>' +
+            '<div class="flex justify-between font-black text-sm text-slate-900"><span>' + escapeHtml(r.id) + ' • ' + escapeHtml(r.tierName) + '</span><span>' + formatGhs(r.fee) + '</span></div>' +
+            '<div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden"><div class="bg-blue-700 h-full transition-all" style="width:' + stage.pct + '%"></div></div>' +
+            '<div class="font-extrabold text-blue-800">' + escapeHtml(r.status) + '</div>' +
+            '<div class="rounded-xl bg-white/90 border border-blue-100 p-3 space-y-1.5 text-[11px] text-slate-700">' +
+              '<div><strong>From:</strong> ' + escapeHtml(r.pickup) + '</div>' +
+              '<div><strong>To:</strong> ' + escapeHtml(r.dropoff) + '</div>' +
+              '<div><strong>Distance:</strong> ' + escapeHtml(String(r.km)) + ' km • <strong>Weight:</strong> ' + escapeHtml(String(r.wt)) + ' kg</div>' +
+              '<div><strong>Recipient:</strong> ' + escapeHtml(r.clientName) + (r.createdAt ? ' • ' + escapeHtml(r.createdAt) : '') + '</div>' +
+            '</div>' +
+            '<p class="text-[10px] text-slate-500">This snapshot reflects the trip status at the time the sender shared the link.</p>' +
+            '<button type="button" onclick="exitTrackingView()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold transition">Open Full Jürgen 360 App</button>' +
+          '</div>';
+        return;
+      }
+
+      ['customer', 'activity', 'rider'].forEach(m => {
+        const b = document.getElementById('nav-' + m);
+        if (!b) return;
+        const active = state.mode === m;
+        if (state.darkMode) {
+          b.className = 'py-2.5 flex flex-col items-center gap-0.5 transition ' + (active ? 'text-blue-400 bg-blue-500/15 border-t-2 border-blue-500 -mt-[1px]' : 'text-slate-400 hover:text-slate-200');
+        } else {
+          b.className = 'py-2.5 flex flex-col items-center gap-0.5 transition ' + (active ? 'text-blue-700 bg-blue-50/70' : 'text-slate-500 hover:text-slate-800');
+        }
+      });
+
+      if (state.mode === 'activity') {
+        vc.innerHTML =
+          '<h2 class="text-sm font-black">Recent Bike Hails</h2>' +
+          (state.history.length ? state.history.map(h =>
+            '<div class="rounded-xl border p-3 text-xs space-y-1.5 ' + (state.darkMode ? 'border-slate-700/70 bg-slate-900/70' : 'border-slate-200') + '">' +
+              '<div class="flex justify-between font-black"><span>' + escapeHtml(h.id) + ' • ' + escapeHtml(h.tierName) + '</span><span class="' + (state.darkMode ? 'text-blue-400' : 'text-blue-700') + '">' + formatGhs(h.fee) + '</span></div>' +
+              '<div class="text-[11px] ' + (state.darkMode ? 'text-slate-400' : 'text-slate-500') + '">' + escapeHtml(h.pickup) + ' → ' + escapeHtml(h.dropoff) + ' (' + h.km + ' km)</div>' +
+              '<div class="flex items-center justify-between gap-2 pt-0.5">' +
+                '<div class="text-[10px] font-bold ' + (state.darkMode ? 'text-emerald-400' : 'text-emerald-700') + '">' + escapeHtml(h.status) + ' • ' + escapeHtml(h.createdAt) + '</div>' +
+                '<button type="button" onclick="openShareTripModal(\'' + escapeHtml(h.id) + '\')" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold transition ' + (state.darkMode ? 'bg-slate-800 hover:bg-slate-700 text-slate-100' : 'bg-slate-100 hover:bg-slate-200 text-slate-800') + '">Share</button>' +
+              '</div>' +
+            '</div>'
+          ).join('') : '<p class="text-xs ' + (state.darkMode ? 'text-slate-400' : 'text-slate-500') + '">No bike hail requests yet.</p>');
+        return;
+      }
+
+      if (state.mode === 'rider') {
+        const r = state.activeRide;
+        vc.innerHTML =
+          '<h2 class="text-sm font-black">Rider Console</h2>' +
+          (r ?
+            '<div class="rounded-2xl border p-4 space-y-3 text-xs ' + (state.darkMode ? 'border-blue-500/35 bg-blue-950/35 text-slate-100' : 'border-blue-200 bg-blue-50/60 text-slate-900') + '">' +
+              '<div class="flex justify-between font-black"><span>' + escapeHtml(r.id) + '</span><span class="' + (state.darkMode ? 'text-blue-400' : 'text-blue-700') + '">' + formatGhs(r.fee) + '</span></div>' +
+              '<div class="font-semibold ' + (state.darkMode ? 'text-slate-300' : 'text-slate-700') + '">' + escapeHtml(r.pickup) + ' → ' + escapeHtml(r.dropoff) + '</div>' +
+              '<div class="w-full h-2 rounded-full overflow-hidden ' + (state.darkMode ? 'bg-slate-800' : 'bg-slate-200') + '"><div class="bg-blue-500 h-full transition-all" style="width:' + TRIP_STAGES[r.stageIndex].pct + '%"></div></div>' +
+              '<div class="font-bold ' + (state.darkMode ? 'text-blue-300' : 'text-blue-800') + '">' + escapeHtml(r.status) + '</div>' +
+              '<div class="flex gap-2">' +
+                '<button type="button" onclick="advanceActiveRide()" class="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold">' + (r.stageIndex < 3 ? 'Advance Stage' : 'Complete &amp; Clear') + '</button>' +
+                '<button type="button" onclick="openShareTripModal(\'' + escapeHtml(r.id) + '\')" class="px-3 py-2.5 rounded-xl border font-extrabold ' + (state.darkMode ? 'bg-slate-900 border-slate-700 text-blue-300 hover:bg-slate-800' : 'bg-white border-blue-200 text-blue-700') + '">Share</button>' +
+              '</div>' +
+            '</div>'
+            : '<div class="rounded-2xl border p-4 text-center text-xs ' + (state.darkMode ? 'border-slate-700/70 bg-slate-900/60 text-slate-400' : 'border-slate-200 text-slate-500') + '">No active ride assigned right now.</div>');
+        return;
+      }
+
+      const activeBanner = state.activeRide
+        ? '<div class="rounded-2xl border p-3 text-xs space-y-2 ' + (state.darkMode ? 'border-blue-500/35 bg-blue-950/35' : 'border-blue-200 bg-blue-50') + '">' +
+            '<div class="flex justify-between font-black"><span>Active: ' + escapeHtml(state.activeRide.id) + '</span><span class="' + (state.darkMode ? 'text-blue-400' : 'text-blue-700') + '">' + TRIP_STAGES[state.activeRide.stageIndex].pct + '%</span></div>' +
+            '<div class="w-full h-1.5 rounded-full overflow-hidden ' + (state.darkMode ? 'bg-slate-800' : 'bg-blue-100') + '"><div class="bg-blue-500 h-full transition-all" style="width:' + TRIP_STAGES[state.activeRide.stageIndex].pct + '%"></div></div>' +
+            '<div class="text-[11px] ' + (state.darkMode ? 'text-slate-300' : 'text-slate-700') + '">' + escapeHtml(state.activeRide.status) + '</div>' +
+            '<div class="flex flex-wrap gap-2">' +
+              '<button type="button" onclick="advanceActiveRide()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-extrabold">Update Progress</button>' +
+              '<button type="button" onclick="openShareTripModal(\'' + escapeHtml(state.activeRide.id) + '\')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-extrabold">Share Trip</button>' +
+            '</div>' +
+          '</div>'
+        : '<div class="rounded-2xl border p-3 text-center ' + (state.darkMode ? 'border-slate-700/70 bg-slate-900/55' : 'border-slate-200') + '"><div class="text-xs font-black">No Active Bike Hail</div><div class="text-[11px] ' + (state.darkMode ? 'text-slate-400' : 'text-slate-500') + '">Enter your route below to dispatch a rider.</div></div>';
+
+      vc.innerHTML =
+        activeBanner +
+        '<div class="space-y-3">' +
+          '<div><h2 class="text-sm font-black">Where to?</h2><p class="text-[11px] ' + (state.darkMode ? 'text-slate-400' : 'text-slate-500') + '">Pick a bike tier and enter your route.</p></div>' +
+          '<div class="flex gap-2 overflow-x-auto pb-1">' +
+            BIKE_TIERS.map(t =>
+              '<button type="button" onclick="selectTier(\'' + t.id + '\')" class="shrink-0 w-36 text-left p-2.5 rounded-xl border text-xs transition ' + (
+                state.selectedTierId === t.id
+                  ? (state.darkMode ? 'border-blue-500 bg-blue-500/15 text-slate-100 shadow-sm shadow-blue-950/50' : 'border-blue-600 bg-blue-50/70 text-slate-900')
+                  : (state.darkMode ? 'border-slate-700/70 bg-slate-900/60 text-slate-200 hover:border-slate-500' : 'border-slate-200')
+              ) + '">' +
+                '<div class="flex justify-between font-black"><span>' + escapeHtml(t.name) + '</span><span class="text-[10px] ' + (state.darkMode ? 'text-blue-400' : 'text-blue-700') + '">' + t.etaMin + 'm</span></div>' +
+                '<div class="text-[10px] truncate ' + (state.darkMode ? 'text-slate-400' : 'text-slate-500') + '">' + escapeHtml(t.subtitle) + '</div>' +
+                '<div class="text-[10px] font-bold mt-0.5 ' + (state.darkMode ? 'text-slate-500' : 'text-slate-400') + '">Max ' + t.maxKg + ' kg</div>' +
+              '</button>'
+            ).join('') +
+          '</div>' +
+
+          '<form onsubmit="submitBikeHail(event)" class="space-y-2.5 text-xs">' +
+            '<div class="grid grid-cols-2 gap-2">' +
+              '<input id="bh-name" value="' + escapeHtml(state.clientName) + '" placeholder="Recipient\'s Name *" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-900" />' +
+              '<input id="bh-phone" value="' + escapeHtml(state.clientPhone) + '" placeholder="Recipient\'s Phone *" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-900" />' +
+            '</div>' +
+
+            '<div class="relative">' +
+              '<span class="absolute left-3 top-2.5 w-2 h-2 rounded-full bg-emerald-500"></span>' +
+              '<input id="bh-pickup" autocomplete="off" value="' + escapeHtml(state.pickup) + '" placeholder="Pickup location *" onfocus="renderDirectionsDropdown(\'pickup\')" onblur="hideDirectionsDropdown(\'pickup\');syncCorridorDistance()" oninput="renderDirectionsDropdown(\'pickup\')" onchange="syncCorridorDistance()" class="w-full rounded-xl border border-slate-300 bg-white pl-7 pr-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600" />' +
+              '<div id="bh-pickup-suggestions" class="hidden"></div>' +
+            '</div>' +
+
+            '<div class="relative">' +
+              '<span class="absolute left-3 top-2.5 w-2 h-2 rounded-sm bg-blue-600"></span>' +
+              '<input id="bh-dropoff" autocomplete="off" value="' + escapeHtml(state.dropoff) + '" placeholder="Drop-off location *" onfocus="renderDirectionsDropdown(\'dropoff\')" onblur="hideDirectionsDropdown(\'dropoff\');syncCorridorDistance()" oninput="renderDirectionsDropdown(\'dropoff\')" onchange="syncCorridorDistance()" class="w-full rounded-xl border border-slate-300 bg-white pl-7 pr-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600" />' +
+              '<div id="bh-dropoff-suggestions" class="hidden"></div>' +
+            '</div>' +
+
+            '<div class="grid grid-cols-3 gap-2">' +
+              '<div>' +
+                '<div class="flex items-center justify-between mb-0.5"><label for="bh-km" class="text-[10px] font-bold text-slate-500">Dist (km)</label><button type="button" onclick="openGoogleDistanceBackdoor()" class="text-[10px] font-extrabold text-indigo-700 hover:underline">Lookup</button></div>' +
+                '<input id="bh-km" type="number" step="0.01" min="0.01" value="' + state.km + '" oninput="updateLiveQuote()" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs font-bold text-slate-900" />' +
+              '</div>' +
+              '<div>' +
+                '<div class="flex items-center justify-between mb-0.5"><label for="bh-wt" class="text-[10px] font-bold text-slate-500">Wt (kg)</label><button type="button" onclick="openGoogleWeightBackdoor()" class="text-[10px] font-extrabold text-emerald-700 hover:underline">Calc</button></div>' +
+                '<input id="bh-wt" type="number" step="0.01" min="0.01" value="' + state.wt + '" oninput="updateLiveQuote()" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs font-bold text-slate-900" />' +
+              '</div>' +
+              '<div>' +
+                '<label for="bh-payment" class="block text-[10px] font-bold text-slate-500 mb-0.5">Payment</label>' +
+                '<select id="bh-payment" class="w-full rounded-xl border border-slate-300 bg-white px-2 py-2 text-xs font-bold text-slate-900"><option>MoMo / Cash</option><option>COD</option><option>Corporate</option></select>' +
+              '</div>' +
+            '</div>' +
+
+            '<div id="live-quote-box" class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-1 text-slate-900"></div>' +
+            '<button type="submit" class="w-full py-3 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-extrabold text-xs shadow-md transition">Request Bike Now</button>' +
+          '</form>' +
+        '</div>';
+
+      updateLiveQuote();
+      refreshMapEmbed();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const trackToken = params.get('track');
+        if (trackToken) {
+          trackingViewRide = decodeRideFromUrl(trackToken);
+        }
+      } catch (e) {}
+      if (!state.themeMode) state.themeMode = 'auto';
+      syncAutoTheme(false);
+      renderAll();
+      setInterval(() => syncAutoTheme(true), 60000);
+    });
+  </script>
+</body>
+</html>
